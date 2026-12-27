@@ -283,6 +283,9 @@ body {
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
+  /* 不拦截鼠标，卡片仅作展示，不需要鼠标聚焦 */
+  pointer-events: none;
+  user-select: none;
 }
 
 #address-picker {

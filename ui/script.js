@@ -1,5 +1,3 @@
-let hideTimer = null;
-
 // 抓取失败时的兜底剪影（透明底，无背景色）
 const DEFAULT_PHOTO = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
   <svg xmlns="http://www.w3.org/2000/svg" width="256" height="320" viewBox="0 0 256 320">
@@ -44,7 +42,6 @@ const showCard = (data) => {
   const lastname = esc(data.lastname || '');
   const fullName = `${data.firstname || ''} ${data.lastname || ''}`.trim();
   const photo = typeof data.img === 'string' && data.img ? data.img : DEFAULT_PHOTO;
-  const duration = Number(data.duration) > 0 ? Number(data.duration) : 6000;
   const isIdCard = data.cardType === 'id';
 
   const dob = esc(data.dob || '');
@@ -174,12 +171,11 @@ const showCard = (data) => {
   };
   bindPhotoFallback(document.getElementById('id-pic'), DEFAULT_PHOTO);
   bindPhotoFallback(document.getElementById('ghost-photo'), null);
+};
 
-  if (hideTimer) clearTimeout(hideTimer);
-  hideTimer = setTimeout(() => {
-    cardRoot.innerHTML = '';
-    hideTimer = null;
-  }, duration);
+// 卡片常驻右下角，等待客户端按下 Delete 键后下发 hide 再清除
+const hideCard = () => {
+  cardRoot.innerHTML = '';
 };
 
 /* ========================= 住址选择器 ========================= */
@@ -320,10 +316,6 @@ const openAddressPicker = (msg) => {
     ? `Current: ${pickerCurrent.address1}, ${pickerCurrent.address2}`
     : 'Choose a real San Diego area address';
 
-  if (hideTimer) {
-    clearTimeout(hideTimer);
-    hideTimer = null;
-  }
   cardRoot.innerHTML = '';
 
   renderAreas();
@@ -424,5 +416,10 @@ window.addEventListener('message', (event) => {
 
   if (msg.action === 'show' && msg.data) {
     showCard(msg.data);
+    return;
+  }
+
+  if (msg.action === 'hide') {
+    hideCard();
   }
 });

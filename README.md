@@ -26,9 +26,10 @@ T3 ID Card is a self-contained identity card resource with a realistic Californi
 - **Automatic mugshot** — the viewer's client captures a transparent headshot from the presenter's ped; a silhouette is used as fallback if capture fails.
 - **Curated address picker** — 52 San Diego-area neighborhoods with 442 real streets and ZIP codes, searchable by street, area or ZIP. No manual typing needed.
 - **Guided editor** — `/setidcard` walks through every field with on-screen keyboard input and a visual address picker.
-- **Nearby sharing** — cards are only sent to players within range and in the same routing bucket.
+- **Nearby sharing** — cards are only sent to players within range and in the same routing bucket. The card stays in the bottom-right corner with no mouse focus and no auto-close; press **Delete** to dismiss it.
 - **Persistent identities** — stored per license identifier in resource KVP, with validation on every field.
-- **Zero dependencies** — no ESX, QBCore, ox_lib or database required.
+- **Optional ox_inventory support** — use an `id_card` or `driver_license` item from your inventory to present the matching card; the item is not consumed.
+- **Zero dependencies** — no ESX, QBCore, ox_lib or database required. ox_inventory is optional.
 
 ## Commands
 
@@ -58,6 +59,21 @@ ensure T3-idcard
 
 3. Restart your server — that's it.
 
+## OX Inventory Support
+
+T3 ID Card works standalone with commands, and can additionally be used as ox_inventory items. Using the item in the inventory presents your card to nearby players (and closes the inventory); the item is never consumed.
+
+1. Copy the two item definitions from `ox_items.lua` into the `return { ... }` table in `ox_inventory/data/items.lua` (do not add a second `return`).
+2. Copy `ox_images/id_card.png` and `ox_images/driver_license.png` into `ox_inventory/web/images/`.
+3. Restart `ox_inventory` and `T3-idcard`.
+
+| Item | Presents | Card type |
+| --- | --- | --- |
+| `id_card` | `IDENTIFICATION CARD` | `id` |
+| `driver_license` | `DRIVER LICENSE` | `dl` |
+
+The item names can be changed in `config.lua` under `oxItems` (keep them in sync with `ox_inventory/data/items.lua`). Both items call the `T3-idcard.use` client export, which triggers the same presentation flow as `/giveid` and `/givelicense`.
+
 ## Editor Flow
 
 Running `/setidcard` (or `/idcard set`) opens a step-by-step flow:
@@ -83,10 +99,11 @@ All options live in `config.lua`:
 | `giveLicenseCommand` | `string` | `givelicense` | Present driver license command name |
 | `showNearbyDistance` | `number` | `5.0` | Max distance (meters) for nearby viewers |
 | `showToSelf` | `boolean` | `true` | Also show the card to the presenter |
-| `displayDuration` | `number` | `6000` | Card display duration in ms |
+| `closeControl` | `number` | `178` | Control index that closes the card (`178` = Delete key); the card stays visible until pressed |
 | `cooldown` | `number` | `1000` | Cooldown between presentations in ms |
 | `expYears` | `number` | `5` | Default validity period in years |
 | `defaultCardType` | `string` | `dl` | Default card type (`dl` or `id`) |
+| `oxItems` | `table` | `{ id = 'id_card', dl = 'driver_license' }` | ox_inventory item names for the ID card and driver license |
 | `defaults` | `table` | — | Fallback identity values before the player edits them |
 
 ## Address Library
@@ -100,8 +117,12 @@ All options live in `config.lua`:
 ```text
 T3-idcard/
 ├── fxmanifest.lua          # Resource manifest
-├── config.lua              # Commands, distances, timings & defaults
+├── config.lua              # Commands, distances, timings, ox items & defaults
 ├── addresses.lua           # San Diego, CA address library
+├── ox_items.lua            # ox_inventory item definitions (copy into ox_inventory)
+├── ox_images/              # ox_inventory item icons
+│   ├── id_card.png
+│   └── driver_license.png
 ├── client/
 │   └── main.lua            # Commands, editor flow, NUI bridge & mugshot capture
 ├── server/

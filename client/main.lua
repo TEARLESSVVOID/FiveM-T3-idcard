@@ -30,6 +30,8 @@ AddEventHandler('T3-idcard:client:notify', function(payload)
 end)
 
 local activeHeadshots = {}
+local currentHeadshot = nil
+local cardVisible = false
 
 local function releaseHeadshot(handle)
     if not handle then return end
@@ -37,6 +39,15 @@ local function releaseHeadshot(handle)
         activeHeadshots[handle] = nil
         UnregisterPedheadshot(handle)
     end
+end
+
+-- 隐藏右下角卡片并释放当前头像贴图
+local function hideCard()
+    if not cardVisible then return end
+    cardVisible = false
+    releaseHeadshot(currentHeadshot)
+    currentHeadshot = nil
+    SendNUIMessage({ action = 'hide' })
 end
 
 -- 抓取指定玩家模型实体的透明底半身照（无背景色），返回 NUI 可直接加载的地址
@@ -74,16 +85,31 @@ AddEventHandler('T3-idcard:client:display', function(payload)
     local targetId = tonumber(payload.playerId)
     local targetPed = targetId and targetId > 0 and GetPlayerPed(targetId) or 0
     local handle, photo = captureHeadshot(targetPed)
+    releaseHeadshot(currentHeadshot)
+    currentHeadshot = handle
     if photo then
         payload.img = photo
-        local duration = tonumber(payload.duration) or Config.displayDuration
-        SetTimeout(duration + 1500, function() releaseHeadshot(handle) end)
     end
 
+    cardVisible = true
     SendNUIMessage({
         action = 'show',
         data = payload,
     })
+end)
+
+-- 卡片持续显示在右下角，不自动关闭；按 Delete 键（Config.closeControl）才关闭
+CreateThread(function()
+    while true do
+        if cardVisible then
+            if IsControlJustPressed(0, Config.closeControl) then
+                hideCard()
+            end
+            Wait(0)
+        else
+            Wait(200)
+        end
+    end
 end)
 
 -- 键盘输入，返回输入内容，第二个返回值表示是否取消
@@ -272,6 +298,23 @@ end, false)
 RegisterCommand(Config.giveLicenseCommand, function()
     TriggerServerEvent('T3-idcard:server:give', 'dl')
 end, false)
+
+-- ox_inventory 物品使用回调（物品定义 client.export = 'T3-idcard.use'）
+-- 使用 id_card / driver_license 时向附近玩家出示对应卡片，物品不消耗
+exports('use', function(data, slot)
+    local name = type(slot) == 'table' and slot.name or (type(data) == 'table' and data.name)
+    if not name then return end
+
+    local kind
+    if name == Config.oxItems.id then
+        kind = 'id'
+    elseif name == Config.oxItems.dl then
+        kind = 'dl'
+    end
+    if not kind then return end
+
+    TriggerServerEvent('T3-idcard:server:give', kind)
+end)
 
 CreateThread(function()
     Wait(500)

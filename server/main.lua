@@ -403,7 +403,6 @@ local function showIdentity(src, forcedType)
         issueDate = identity.issueDate,
         expDate = identity.expDate,
         playerId = src,
-        duration = Config.displayDuration,
     }
 
     for _, target in ipairs(viewers) do
