@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <title>T3 ID Card</title>
+</head>
+<body>
+  <div id="card-root"></div>
+
+  <div id="address-picker" class="hidden">
+    <div class="address-panel">
+      <div class="picker-head">
+        <div class="picker-kicker">CALIFORNIA RESIDENCE</div>
+        <div class="picker-title">SELECT HOME ADDRESS</div>
+        <div class="picker-current" id="picker-current"></div>
+      </div>
+
+      <div class="picker-search">
+        <input
+          id="picker-search-input"
+          type="text"
+          placeholder="Search street, neighborhood or ZIP..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div class="picker-body">
+        <div class="picker-areas" id="picker-areas"></div>
+        <div class="picker-list" id="picker-list"></div>
+      </div>
+
+      <div class="picker-foot">
+        <div class="picker-selected" id="picker-selected">No address selected</div>
+        <div class="picker-actions">
+          <button type="button" class="picker-btn ghost" id="picker-cancel">CANCEL</button>
+          <button type="button" class="picker-btn primary" id="picker-confirm" disabled>CONFIRM ADDRESS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
