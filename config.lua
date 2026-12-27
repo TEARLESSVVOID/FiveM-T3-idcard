@@ -28,7 +28,7 @@ Config = {
 
     -- 默认卡片版式：'dl' = DRIVER LICENSE（驾驶证），'id' = IDENTIFICATION CARD（身份证）
     -- 玩家可用 /idcard type dl|id 单独切换
-    defaultCardType = 'dl',
+    defaultCardType = 'id',
 
     -- 未设置自定义身份时的默认值（名字默认取玩家名）
     defaults = {
